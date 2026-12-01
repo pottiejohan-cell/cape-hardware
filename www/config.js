@@ -3,8 +3,8 @@
    "Tester: pretend I bought it" switch stays in Settings.
    RELEASE: set testAds and debug to false and paste your real AdMob ad unit IDs. */
 window.CH_CONFIG = {
-  testAds: true,
-  debug: true,
+  testAds: false,
+  debug: false,
   productId: 'full_version',
   interstitialId: 'ca-app-pub-7785194950093620/3370353967',   // AdMob unit "End of run"
   rewardedId: 'ca-app-pub-7785194950093620/2327725874',       // AdMob unit "Repair and tip-off reward"
