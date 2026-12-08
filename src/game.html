@@ -315,7 +315,10 @@ const play=n=>{try{sfx[n]&&sfx[n]()}catch(e){}};
 /* ================= free / full version ================= */
 const MON={full:false,price:'R49'};
 const NATIVE=()=>!!(window.CHNative&&window.CHNative.isNative);
-try{MON.full=localStorage.getItem('capehw-full')==='yes'}catch(e){}
+// Public web copy (GitHub Pages): free 30-day game only; the full version is sold in the Android app
+const WEBONLY=/(^|\.)github\.io$/.test(location.hostname);
+const PLAY_URL='https://play.google.com/store/apps/details?id=com.capehardware.game';
+try{MON.full=!WEBONLY&&localStorage.getItem('capehw-full')==='yes'}catch(e){}
 function setFull(v){MON.full=!!v;try{localStorage.setItem('capehw-full',v?'yes':'no')}catch(e){}}
 async function monInit(){
  if(!NATIVE())return;
@@ -338,15 +341,16 @@ function simAd(kind){
 }
 async function showInterstitial(){if(MON.full)return;try{if(NATIVE())await window.CHNative.showInterstitial();else await simAd('inter')}catch(e){}}
 async function showRewarded(){try{if(NATIVE())return !!(await window.CHNative.showRewarded());return await simAd('reward')}catch(e){return false}}
-async function buyFull(){if(NATIVE()){try{const ok=await window.CHNative.buy();if(ok)setFull(true);return !!ok}catch(e){return false}}setFull(true);return true}
+async function buyFull(){if(WEBONLY){window.open(PLAY_URL,'_blank');return false}if(NATIVE()){try{const ok=await window.CHNative.buy();if(ok)setFull(true);return !!ok}catch(e){return false}}setFull(true);return true}
 async function restoreFull(){if(NATIVE()){try{const ok=await window.CHNative.restore();if(ok)setFull(true);return !!ok}catch(e){return false}}return MON.full}
 function unlockSheet(msg){
  openSheet(`<p class="fine">Cape Hardware</p><h3>Get the full version</h3>
   <ul class="perks"><li><span><b>60-day empire mode.</b> Twice the time to build a yard, a crew and a fleet.</span></li><li><span><b>No ads, ever.</b> No ad at the end of a run, and no ads needed for perks.</span></li><li><span><b>Roadside cover.</b> One free breakdown repair every run.</span></li><li><span><b>Call your contact</b> for a tip-off without watching an ad.</span></li></ul>
   <p style="font-weight:800">${MON.price} once-off. Yours to keep.</p>
-  ${NATIVE()?'':'<p class="fine">Test mode: no money is charged. This simulates the Google Play purchase so you can try the full version.</p>'}
+  ${WEBONLY?'<p class="fine">You are playing the free web version. The full version is sold in the Cape Hardware app for Android on Google Play. There is no iPhone app yet.</p>':NATIVE()?'':'<p class="fine">Test mode: no money is charged. This simulates the Google Play purchase so you can try the full version.</p>'}
   <p class="msg" id="umsg">${msg||''}</p>
-  <div class="acts"><button class="btn" id="urs">Restore purchase</button><button class="btn p" id="ubuy" style="--c:var(--good)">Unlock for ${MON.price}</button></div>`);
+  ${WEBONLY?`<div class="acts"><button class="btn" id="urs">Not now</button><button class="btn p" id="ubuy" style="--c:var(--good)">Get it on Google Play</button></div>`:`<div class="acts"><button class="btn" id="urs">Restore purchase</button><button class="btn p" id="ubuy" style="--c:var(--good)">Unlock for ${MON.price}</button></div>`}`);
+ if(WEBONLY){$('#ubuy').onclick=()=>{window.open(PLAY_URL,'_blank')};$('#urs').onclick=()=>closeSheet();return}
  $('#ubuy').onclick=async()=>{$('#ubuy').disabled=true;const ok=await buyFull();if(ok){play('win');closeSheet();toast('Full version unlocked');draw(true)}else{play('err');$('#umsg').textContent='The purchase did not go through. Nothing was charged.';$('#ubuy').disabled=false}};
  $('#urs').onclick=async()=>{const ok=await restoreFull();if(ok){play('win');closeSheet();toast('Full version restored');draw(true)}else{play('err');$('#umsg').textContent='No earlier purchase found on this Google account.'}};
 }
@@ -1147,7 +1151,7 @@ function vFeedback(msg){
 function vSet(){
  $('#screen').innerHTML=page('set','',`
   <div class="card"><h4>Version</h4><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><span class="vtag ${MON.full?'full':''}">${MON.full?'Full version':'Free version'}</span><span class="fine" style="display:block;margin-top:6px">${MON.full?'60-day mode unlocked, no ads.':'30-day mode with a few ads.'}</span></span>${MON.full?'':'<button class="btn p" id="upg" style="--c:var(--good)">Get full version</button>'}</div>
-   ${NATIVE()&&!(window.CHNative&&window.CHNative.debug)?'':`<button class="tgl" id="tst" style="border-top:1px solid var(--line);margin-top:12px"><span>Tester: pretend I bought it<small class="fine" style="display:block;font-weight:600">Switches between free and full to test both</small></span><span class="sw ${MON.full?'on':''}" aria-hidden="true"></span></button>`}</div>
+   ${WEBONLY||(NATIVE()&&!(window.CHNative&&window.CHNative.debug))?'':`<button class="tgl" id="tst" style="border-top:1px solid var(--line);margin-top:12px"><span>Tester: pretend I bought it<small class="fine" style="display:block;font-weight:600">Switches between free and full to test both</small></span><span class="sw ${MON.full?'on':''}" aria-hidden="true"></span></button>`}</div>
   <div class="card"><button class="tgl" id="snd"><span>Sound effects</span><span class="sw ${SND.on?'on':''}" aria-hidden="true"></span></button></div>
   <div class="card"><h4>Feedback and ideas</h4><p class="fine" style="margin-bottom:10px">Found a bug, or got an idea for the game? Send it straight to the developer.</p><button class="btn p" data-go="fb" style="--c:var(--warn)">Send feedback</button>${NATIVE()?' <button class="btn" id="rate">Rate on Google Play</button>':''}</div>
   <div class="card"><h4>How to play</h4>${howTo()}</div>
