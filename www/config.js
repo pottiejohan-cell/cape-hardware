@@ -1,4 +1,4 @@
-/* Cape Hardware settings for the Android app.
+/* Going Legit settings for the Android app.
    TESTING (now): leave testAds and debug as true. Google's test ads show and the
    "Tester: pretend I bought it" switch stays in Settings.
    RELEASE: set testAds and debug to false and paste your real AdMob ad unit IDs. */

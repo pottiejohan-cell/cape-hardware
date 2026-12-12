@@ -1,4 +1,4 @@
-/* Cape Hardware: native bridge for the Android app (Capacitor).
+/* Going Legit (formerly Cape Hardware): native bridge for the Android app (Capacitor).
    Only runs inside the installed app. In a normal browser it does nothing,
    and the game falls back to its built-in test ads and test purchase. */
 (function () {
