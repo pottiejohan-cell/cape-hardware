@@ -1,4 +1,4 @@
-# Cape Hardware
+# Going Legit (formerly Cape Hardware)
 
 A phone-style trading game: fresh out of Pollsmoor, an ex drug lord builds a legal building-materials business across the Cape without breaking parole.
 

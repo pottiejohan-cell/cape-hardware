@@ -1,10 +1,10 @@
-# Cape Hardware: road to the Play Store
+# Going Legit: road to the Play Store
 
 Tick these off in order. Steps marked **(Claude)** are ones Claude can do for you.
 
 ## 1. Test the free and full versions (now, no cost)
 
-- [ ] Play the Cape Hardware page in Claude. It starts as the free version.
+- [ ] Play the Going Legit page in Claude. It starts as the free version.
 - [ ] Try the 60-day button (it opens the unlock screen), the test ad at the end of a run, the "Watch ad: free repair" breakdown option and the "Watch ad for a tip-off" card in Maps.
 - [ ] In Settings, use **Tester: pretend I bought it** to switch between free and full.
 - [ ] Decide on the price. R49 is in the game now; it can be changed later.
@@ -35,7 +35,7 @@ Tick these off in order. Steps marked **(Claude)** are ones Claude can do for yo
 
 The Feedback app in the game needs somewhere to send messages. Pick one and tell Claude, who will fill it in `www/config.js` **(Claude)**:
 
-- [x] **Google Form (done, 3 Nov 2026):** "Cape Hardware feedback" form, responses in the Google Sheet "Cape Hardware feedback (responses)" in your Drive. Originally described as: a free form with five questions (Type, Rating, Message, Name, Details). Every message lands as a row in a Google Sheet you can sort and filter. Claude can make the form with you.
+- [x] **Google Form (done, 3 Nov 2026):** "Going Legit feedback" form, responses in the Google Sheet "Going Legit feedback (responses)" in your Drive. Originally described as: a free form with five questions (Type, Rating, Message, Name, Details). Every message lands as a row in a Google Sheet you can sort and filter. Claude can make the form with you.
 - [ ] **Or an email address:** the player's email app opens with the message filled in. Use an address you don't mind being public, such as a new Gmail just for the game.
 
 Until one is set, feedback in test builds is only saved on the phone.
@@ -50,7 +50,7 @@ Until one is set, feedback in test builds is only saved on the phone.
 ## 6. AdMob account (free)
 
 - [x] AdMob account: capehardwaregame@gmail.com (approval pending, 7 Nov 2026).
-- [x] App added: Cape Hardware, App ID `ca-app-pub-7785194950093620~4079791245` (built into the workflow).
+- [x] App added: Going Legit, App ID `ca-app-pub-7785194950093620~4079791245` (built into the workflow).
 - [x] Ad units: End of run (interstitial) and Repair and tip-off reward (rewarded), IDs in `www/config.js`.
 - [ ] Before launch: set `testAds: false` and `debug: false` in `www/config.js` **(Claude)**. Only do this for the release build; keep test ads while testing, because clicking your own real ads can get your AdMob account banned.
 

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Cape Hardware: an ex drug lord builds a legal building-materials empire across the Cape.",
+  "description": "Going Legit: an ex drug lord builds a legal building-materials empire across the Cape.",
   "scripts": {
     "fonts": "node scripts/fetch-fonts.mjs",
     "build": "node scripts/build.mjs",
