@@ -1,10 +1,10 @@
-# Cape Hardware: Google Play listing
+# Going Legit: Google Play listing
 
 Copy these into the Play Console under **Grow > Store presence > Main store listing**.
 
 ## App name (max 30 characters)
 
-Cape Hardware
+Going Legit
 
 ## Short description (max 80 characters)
 
@@ -33,7 +33,7 @@ Old friends with "one parcel". Copper cable that came off a substation. A perlem
 FREE TO PLAY
 Play the 30-day hustle free, with one ad at the end of each run. Get the full version once-off to unlock the 60-day empire mode, remove all ads and get bonus perks.
 
-Cape Hardware is a satire of crime and redemption. It does not encourage any illegal activity.
+Going Legit is a satire of crime and redemption. It does not encourage any illegal activity.
 
 ## Category and tags
 
@@ -53,7 +53,7 @@ Cape Hardware is a satire of crime and redemption. It does not encourage any ill
 Under **Monetise > Products > In-app products**, create:
 
 - Product ID: `full_version` (must match exactly)
-- Name: Cape Hardware Full Version
+- Name: Going Legit Full Version
 - Description: 60-day empire mode, no ads, roadside cover and free tip-offs.
 - Price: R49 (Play converts it for other countries)
 
