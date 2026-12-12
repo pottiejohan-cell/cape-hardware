@@ -55,7 +55,7 @@ h1{font-family:"Bricolage Grotesque",Impact,sans-serif;font-weight:800;font-size
 h1 span{color:#ff8a3d}
 p{font-size:26px;font-weight:700;color:#d9cfe0;margin:22px 0 0;line-height:1.25}
 </style></head><body><div class="art">${icon(1)}</div><div class="fade"></div>
-<div class="t"><h1>Cape<br><span>Hardware</span></h1><p>Out of prison. Going legit.<br>Same hustle, legal stock.</p></div></body></html>`, { waitUntil: 'networkidle' }).catch(() => {});
+<div class="t"><h1>Going<br><span>Legit</span></h1><p>Out of Pollsmoor. Into the hustle.<br>Same skills, legal stock.</p></div></body></html>`, { waitUntil: 'networkidle' }).catch(() => {});
 await fg.waitForTimeout(800);
 await fg.screenshot({ path: path.join(out, 'feature-graphic-1024x500.png') });
 fs.copyFileSync(path.join(root, 'store/play-icon-512.png'), path.join(out, 'app-icon-512.png'));
