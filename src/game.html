@@ -1,4 +1,4 @@
-<title>Cape Hardware</title>
+<title>Going Legit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -344,10 +344,10 @@ async function showRewarded(){try{if(NATIVE())return !!(await window.CHNative.sh
 async function buyFull(){if(WEBONLY){window.open(PLAY_URL,'_blank');return false}if(NATIVE()){try{const ok=await window.CHNative.buy();if(ok)setFull(true);return !!ok}catch(e){return false}}setFull(true);return true}
 async function restoreFull(){if(NATIVE()){try{const ok=await window.CHNative.restore();if(ok)setFull(true);return !!ok}catch(e){return false}}return MON.full}
 function unlockSheet(msg){
- openSheet(`<p class="fine">Cape Hardware</p><h3>Get the full version</h3>
+ openSheet(`<p class="fine">Going Legit</p><h3>Get the full version</h3>
   <ul class="perks"><li><span><b>60-day empire mode.</b> Twice the time to build a yard, a crew and a fleet.</span></li><li><span><b>No ads, ever.</b> No ad at the end of a run, and no ads needed for perks.</span></li><li><span><b>Roadside cover.</b> One free breakdown repair every run.</span></li><li><span><b>Call your contact</b> for a tip-off without watching an ad.</span></li></ul>
   <p style="font-weight:800">${MON.price} once-off. Yours to keep.</p>
-  ${WEBONLY?'<p class="fine">You are playing the free web version. The full version is sold in the Cape Hardware app for Android on Google Play. There is no iPhone app yet.</p>':NATIVE()?'':'<p class="fine">Test mode: no money is charged. This simulates the Google Play purchase so you can try the full version.</p>'}
+  ${WEBONLY?'<p class="fine">You are playing the free web version. The full version is sold in the Going Legit app for Android on Google Play. There is no iPhone app yet.</p>':NATIVE()?'':'<p class="fine">Test mode: no money is charged. This simulates the Google Play purchase so you can try the full version.</p>'}
   <p class="msg" id="umsg">${msg||''}</p>
   ${WEBONLY?`<div class="acts"><button class="btn" id="urs">Not now</button><button class="btn p" id="ubuy" style="--c:var(--good)">Get it on Google Play</button></div>`:`<div class="acts"><button class="btn" id="urs">Restore purchase</button><button class="btn p" id="ubuy" style="--c:var(--good)">Unlock for ${MON.price}</button></div>`}`);
  if(WEBONLY){$('#ubuy').onclick=()=>{window.open(PLAY_URL,'_blank')};$('#urs').onclick=()=>closeSheet();return}
@@ -836,7 +836,7 @@ function vLock(){
   ['Unknown number','#c792ea','9 min','The old crew is gone. Some of us still remember you. Call when you need work.']
  ];
  $('#screen').innerHTML=`<div class="lock">
-  <p class="logo">Cape Hardware</p>
+  <p class="logo">Going Legit</p>
   <div class="clock">06:00</div><p class="date">Release day · Pollsmoor</p>
   <div class="notifs">${N.map((n,i)=>`<div class="nt" style="animation-delay:${i*.12}s"><div class="av" style="background:${n[1]}">${n[0].charAt(0)}</div><div class="h">${n[0]}<small>${n[2]}</small></div><p>${n[3]}</p></div>`).join('')}</div>
   <div class="lockacts">
@@ -1111,7 +1111,7 @@ function vFeedback(msg){
   <div class="card">
    <label>What is it about?</label>
    <div class="seg">${FB_TYPES.map(t=>`<button data-ft="${t[0]}" aria-pressed="${FB.type===t[0]}">${t[1]}<small>${t[2]}</small></button>`).join('')}</div>
-   <label>How much are you enjoying Cape Hardware?</label>
+   <label>How much are you enjoying Going Legit?</label>
    <div class="stars" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button data-st="${n}" class="${n<=FB.stars?'on':''}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</div>
    <label for="fbm">Your message</label>
    <textarea id="fbm" maxlength="1500" placeholder="${FB.type==='bug'?'What happened, and what were you doing just before?':FB.type==='balance'?'What felt too easy or too hard? Prices, debt, heat, events…':'Tell us your idea: new towns, materials, vehicles, temptations…'}">${esc(FB.msg)}</textarea>
@@ -1136,7 +1136,7 @@ function vFeedback(msg){
   if(via==='email'){
    const addr=(window.CH_CONFIG||{}).feedbackEmail;
    const body=`${entry.msg}\n\nRating: ${entry.stars?entry.stars+'/5':'not given'}\nFrom: ${entry.name||'not given'}\n${entry.ctx}`;
-   const href=`mailto:${addr}?subject=${encodeURIComponent('Cape Hardware feedback: '+entry.typeName)}&body=${encodeURIComponent(body)}`;
+   const href=`mailto:${addr}?subject=${encodeURIComponent('Going Legit feedback: '+entry.typeName)}&body=${encodeURIComponent(body)}`;
    play('ping');
    openSheet(`<h3>Send by email</h3><p>Your email app should open with the message ready. If it doesn't, copy it and send it to:</p><p class="addr">${esc(addr)}</p><div class="acts"><button class="btn" id="fcp">Copy message</button><a class="btn p" href="${href}" id="fml" style="--c:var(--warn);text-decoration:none">Open email</a></div>`);
    $('#fcp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(`To: ${addr}\n\n${body}`).then(()=>toast('Copied'),()=>toast('Copy not allowed here'))};
@@ -1181,7 +1181,7 @@ function rank(s){
  if(s<200000)return['Small contractor','Reformed kingpin runs a real business with real invoices. The neighbours stop whispering.'];
  if(s<800000)return['Hardware boss','Trucks, a yard and a parking bay with his name on it. Bellville takes notice.'];
  if(s<2500000)return['Building baron','The same paper that once called him a kingpin now calls him an entrepreneur.'];
- return['Cape Hardware tycoon','He built a bigger empire legally than he ever did illegally.'];
+ return['Legit tycoon','He built a bigger empire legally than he ever did illegally.'];
 }
 function vEnd(){
  const w=worth(),bust=S.end&&S.end.reason==='bust';
