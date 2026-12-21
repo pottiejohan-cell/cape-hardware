@@ -8,7 +8,7 @@
   --body:#0c0a10; --app:#14121a; --card:#1e1b26; --card2:#2a2634; --ink:#f4efe7; --muted:#a49eb0; --line:rgba(255,255,255,.09);
   --accent:#ff8a3d; --good:#5fd38a; --bad:#ff6b6b; --warn:#ffc24b; --blue:#5aa9ff;
   --sky1:#2a1840; --sky2:#8e3b5a; --sky3:#e8703c; --sky4:#f7b56a; --mtn:#1b1424; --mtn2:#2b1e33;
-  --c-market:#ff8a3d; --c-maps:#3fb37f; --c-bank:#4c7dff; --c-yard:#d9a441; --c-garage:#8b93a6; --c-msg:#2fbf71; --c-news:#e0484f; --c-set:#6b6f7d;
+  --c-market:#ff8a3d; --c-maps:#3fb37f; --c-bank:#4c7dff; --c-yard:#d9a441; --c-garage:#8b93a6; --c-msg:#2fbf71; --c-news:#e0484f; --c-set:#6b6f7d; --c-emp:#e8b94a;
   --f-display:"Bricolage Grotesque","Trebuchet MS",Arial,sans-serif;
   --f-body:"Manrope","Segoe UI",Roboto,Arial,sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -345,7 +345,7 @@ async function buyFull(){if(WEBONLY){window.open(PLAY_URL,'_blank');return false
 async function restoreFull(){if(NATIVE()){try{const ok=await window.CHNative.restore();if(ok)setFull(true);return !!ok}catch(e){return false}}return MON.full}
 function unlockSheet(msg){
  openSheet(`<p class="fine">Going Legit</p><h3>Get the full version</h3>
-  <ul class="perks"><li><span><b>60-day empire mode.</b> Twice the time to build a yard, a crew and a fleet.</span></li><li><span><b>No ads, ever.</b> No ad at the end of a run, and no ads needed for perks.</span></li><li><span><b>Roadside cover.</b> One free breakdown repair every run.</span></li><li><span><b>Call your contact</b> for a tip-off without watching an ad.</span></li></ul>
+  <ul class="perks"><li><span><b>60-day mode.</b> Twice the time to build a yard, a crew and a fleet.</span></li><li><span><b>Empire mode.</b> No time limit. Buy businesses and chase R1 billion.</span></li><li><span><b>No ads, ever.</b> No ad at the end of a run, and no ads needed for perks.</span></li><li><span><b>Roadside cover.</b> One free breakdown repair every run.</span></li><li><span><b>Call your contact</b> for a tip-off without watching an ad.</span></li></ul>
   <p style="font-weight:800">${MON.price} once-off. Yours to keep.</p>
   ${WEBONLY?'<p class="fine">You are playing the free web version. The full version is sold in the Going Legit app for Android on Google Play. There is no iPhone app yet.</p>':NATIVE()?'':'<p class="fine">Test mode: no money is charged. This simulates the Google Play purchase so you can try the full version.</p>'}
   <p class="msg" id="umsg">${msg||''}</p>
@@ -390,11 +390,27 @@ const VEH=[
 const VSEC=[{name:'Canopy lock',cost:0,m:1},{name:'Alarm and immobiliser',cost:4000,m:.6},{name:'GPS tracker',cost:12000,m:.35},{name:'Tracker and armed escort',cost:30000,m:.15}];
 const YSEC=[{name:'Palisade fence',cost:0,m:1},{name:'Dogs and alarm beams',cost:8000,m:.6},{name:'CCTV and armed response',cost:20000,m:.35},{name:'Night guard and the lot',cost:45000,m:.15}];
 const YARD=[{name:'Small yard',cap:150,price:35000},{name:'Big yard',cap:400,price:95000}];
+/* Empire mode: endless run, businesses that pay every day, milestones up to R1 billion */
+const EMP=[
+ {id:'yard2',name:'Second yard in Epping',price:250000,inc:5000,note:'More space, more walk-in builders.'},
+ {id:'store',name:'Hardware store in Mitchells Plain',price:600000,inc:12800,note:'Counter sales to every backyard builder.'},
+ {id:'fleet',name:'Delivery fleet contract',price:1500000,inc:33800,note:'Five trucks on contract to the big merchants.'},
+ {id:'brick',name:'Brickworks in Atlantis',price:4000000,inc:95000,note:'Clay, kilns and a waiting list.'},
+ {id:'mill',name:'Sawmill in Paarl',price:10000000,inc:250000,note:'Pine straight from the plantations.'},
+ {id:'steel',name:'Steel importer in Epping',price:25000000,inc:656300,note:'Containers from the harbour every week.'},
+ {id:'estate',name:'Housing estate in Somerset West',price:60000000,inc:1650000,note:'Three hundred homes, your materials.'},
+ {id:'wine',name:'Wine farm builds in Stellenbosch',price:150000000,inc:4312500,note:'Every tasting room in the valley.'},
+ {id:'chain',name:'Cape builders\' merchant chain',price:400000000,inc:12000000,note:'Your name on stores across the Cape.'},
+];
+const EMP_STEP=1, EMP_MAX=5, EMP_RESALE=.8, EMP_BANK_CAP=250000;
+const MS=[{v:1e6,t:'Legit',line:'Former kingpin is now a rand millionaire. Legally.'},{v:1e7,t:'Hardware boss',line:'Ten million in honest money. Bellville can\'t stop talking.'},{v:1e8,t:'Tycoon',line:'One hundred million rand. The banks call him now.'},{v:1e9,t:'Cape mogul',line:'One billion rand. He built a bigger empire legally than he ever did illegally.'}];
+const EMP_KEY='bricklord-empire-v1';
 
 const G=id=>GOODS.find(g=>g.id===id), P=id=>PLACES.find(p=>p.id===id);
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
 const R=n=>'R '+Math.round(n).toLocaleString('en-ZA');
+const RS=n=>{const a=Math.abs(n);return a>=1e9?'R '+(n/1e9).toLocaleString('en-ZA',{maximumFractionDigits:2})+'bn':a>=1e6?'R '+(n/1e6).toLocaleString('en-ZA',{maximumFractionDigits:a>=1e8?0:2})+'m':R(n)};
 const up1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const r100=n=>Math.round(n/100)*100;
 const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
@@ -410,7 +426,7 @@ function putScores(a){try{localStorage.setItem(SCORE_KEY,JSON.stringify(a))}catc
 const mid=g=>(g.min+g.max)/2;
 function norm(s){
  if(!s)return s;
- s.days=s.days||30; if(s.veh==null)s.veh=0;
+ if(s.days==null)s.days=30; s.empire=!!s.empire; s.assets=s.assets||{}; s.ms=s.ms||{}; if(s.veh==null)s.veh=0;
  if(s.trailer==null)s.trailer=(s.cap||40)>=60; delete s.cap;
  if(s.vsec==null)s.vsec=0; if(s.yard===undefined)s.yard=null;
  s.pending=s.pending||[]; s.extort=s.extort||0; s.protect=s.protect||0;
@@ -439,6 +455,14 @@ const freshQ=id=>Math.min(own(id),(S.fresh&&S.fresh[id])||0);
 const sellTot=(id,n)=>{const a=Math.min(n,own(id)-freshQ(id));return a*sellP(id)+(n-a)*Math.min(sellP(id),buyP(id))};
 function log(t,k){S.log.push({d:S.day,t,k:k||''});if(S.log.length>140)S.log.shift()}
 const here=()=>P(S.loc).name, rig=()=>VEH[S.veh].short;
+const E=id=>EMP.find(e=>e.id===id);
+const aN=id=>S.assets[id]?S.assets[id].n:0;
+const aPrice=id=>Math.round(E(id).price*Math.pow(EMP_STEP,aN(id))/1000)*1000;
+const empInc=()=>EMP.reduce((t,e)=>t+aN(e.id)*e.inc,0);
+const dayTxt=()=>S.empire?`Day ${S.day}`:`Day ${S.day}/${S.days}`;
+const nextMs=()=>MS.find(m=>!S.ms[m.v]);
+function getEmp(){try{return JSON.parse(localStorage.getItem(EMP_KEY)||'{}')}catch(e){return{}}}
+function putEmp(o){try{localStorage.setItem(EMP_KEY,JSON.stringify(o))}catch(e){}}
 
 /* ================= prices ================= */
 const SPIKE={
@@ -477,7 +501,7 @@ function arrive(id){
 
 /* ================= flow ================= */
 function newGame(days){
- S=norm({days,day:1,loc:'bel',cash:5000,bank:0,debt:10000,heat:0,inv:{},haggle:0,tip:null,over:false,end:null});
+ S=norm({days:days==='empire'?0:days,empire:days==='empire',day:1,loc:'bel',cash:5000,bank:0,debt:10000,heat:0,inv:{},haggle:0,tip:null,over:false,end:null});
  arrive('bel').forEach(n=>log(n,'news'));
  log('Day 1. Out of Pollsmoor. Your cousin hands over the Hilux keys and says nothing.');
  save();play('unlock');go('home');
@@ -494,7 +518,7 @@ function travel(id){
 function doTravel(id){
  S.day++;S.loc=id;
  if(S.debt>0)S.debt=Math.round(S.debt*DEBT_RATE);
- S.bank=Math.round(S.bank*BANK_RATE);
+ S.bank=S.empire?S.bank+Math.round(Math.min(S.bank,EMP_BANK_CAP)*(BANK_RATE-1)):Math.round(S.bank*BANK_RATE);
  const fuel=Math.min(S.cash,VEH[S.veh].fuel);S.cash-=fuel;
  S.heat=Math.max(0,S.heat-3);S.haggle=0;S.fresh={};
  if(S.tip&&S.day>S.tip.until)S.tip=null;
@@ -504,6 +528,9 @@ function doTravel(id){
  if(S.over){save();finish();return}
  Q=[];
  if(rep.length){rep.forEach(l=>log(l));Q.push({who:'Yard foreman',col:'var(--c-yard)',sub:`Day ${S.day} report`,text:rep.join('</p><p>'),actions:[{label:'Thanks',cls:'p'}]})}
+ const er=empTick();
+ if(er.length){er.forEach(l=>log(l));Q.push({who:'Your accountant',col:'var(--c-emp)',sub:`Day ${S.day} businesses`,text:er.join('</p><p>'),actions:[{label:'Thanks',cls:'p'}]})}
+ const ms=checkMs();if(ms)Q.push(ms);
  const e=rollEncounter();if(e)Q.push(e);
  save();go('home');setTimeout(runQueue,250);
 }
@@ -520,7 +547,7 @@ function tick(){
  for(const p of S.pending.filter(p=>S.day>=p.day)){
   S.pending=S.pending.filter(x=>x!==p);
   if(Math.random()<p.risk){endGame('bust','The Hawks were already looking at that tender. Your name was on the invoice, in your own handwriting. Fraud and corruption, on parole.');return L}
-  S.cash+=p.amt;S.heat=Math.min(100,S.heat+5);L.push(`The housing tender paid out: ${R(p.amt)}. Someone at the municipality is asking questions.`);
+  S.cash+=p.amt;if(p.txt){L.push(`${p.txt}: ${R(p.amt)}.`)}else{S.heat=Math.min(100,S.heat+5);L.push(`The housing tender paid out: ${R(p.amt)}. Someone at the municipality is asking questions.`)}
  }
  const y=S.yard;if(!y)return L;
  if(y.run){
@@ -564,11 +591,65 @@ function tick(){
  return L;
 }
 
+/* ================= empire ================= */
+function empTick(){
+ if(!S.empire)return[];
+ const L=[];let tot=0;
+ for(const e of EMP){const n=aN(e.id);if(!n)continue;
+  let inc=Math.round(e.inc*n*rnd(.8,1.2));
+  if(S.shed>=S.day)inc=Math.round(inc*.6);
+  tot+=inc;
+ }
+ if(tot){S.cash+=tot;L.push(`Your businesses made ${R(tot)} today${S.shed>=S.day?' (load shedding cut it back)':''}.`)}
+ return L;
+}
+function checkMs(){
+ if(!S.empire||S.over)return null;
+ const w=worth().total,got=MS.filter(m=>!S.ms[m.v]&&w>=m.v);
+ if(!got.length)return null;
+ const rec=getEmp();
+ for(const m of got){S.ms[m.v]=S.day;const k=String(m.v);if(!rec[k]||S.day<rec[k])rec[k]=S.day;log(`${m.t}: net worth passed ${R(m.v)} on day ${S.day}.`,'news')}
+ putEmp(rec);
+ const m=got[got.length-1];
+ if(m.v>=1e9){endGame('mogul');return null}
+ play('win');
+ return {who:'Cape Wire',col:'var(--c-news)',sub:'Breaking news',text:`<b>${m.t}.</b> ${m.line} Net worth passed ${R(m.v)} on day ${S.day}.${nextMs()?` Next goal: ${R(nextMs().v)}.`:''}`,actions:[{label:'Keep building',cls:'p'}]};
+}
+function sarsAudit(){
+ if(!S.empire||!empInc())return null;
+ const o={col:'#7fd1c7',sub:'SARS'};
+ if(S.heat<30){S.heat=Math.max(0,S.heat-5);return ev('SARS auditor','"Routine audit of your companies." Three days of questions about every invoice. Every one checks out. Heat down.',o)}
+ const fine=r100(Math.min(S.cash,Math.max(5000,(S.cash+S.bank)*rnd(.04,.08))));S.cash-=fine;S.heat=Math.max(0,S.heat-10);log(`SARS penalty: ${R(fine)}.`);
+ return ev('SARS auditor',`"Some of these cash deposits don't add up, meneer." Your accountant earns his fee. Penalty and interest: ${R(fine)}. It could have been a lot worse.`,o);
+}
+function rival(){
+ if(!S.empire)return null;
+ const own=EMP.filter(e=>aN(e.id));if(!own.length)return null;
+ const e=pick(own),offer=r100(aPrice(e.id)/EMP_STEP*rnd(1.3,1.6));
+ return {who:'Rival syndicate',col:'#c792ea',sub:'Offer',text:`"Your ${e.name.toLowerCase()} is in our area. We'll buy one off you for ${R(offer)}, cash, today." They are smiling. The old you knows what that smile means if you say no.`,actions:[
+  {label:`Sell for ${R(offer)}`,fn:()=>{S.assets[e.id].n--;S.assets[e.id].paid=Math.round(S.assets[e.id].paid*(S.assets[e.id].n/(S.assets[e.id].n+1)));if(!S.assets[e.id].n)delete S.assets[e.id];S.cash+=offer;log(`Sold a ${e.name} to the syndicate for ${R(offer)}.`);return 'The money is real. So is the feeling that you just paid for peace.'}},
+  {label:'Not for sale',cls:'p',fn:()=>{if(Math.random()<.5){const loss=r100(e.inc*rnd(3,6));S.cash-=Math.min(S.cash,loss);log(`Syndicate sabotage: ${R(loss)}.`);return `A week of slashed tyres and "lost" deliveries. It costs you ${R(loss)}. But it is still yours.`}return 'They leave. Nothing happens. You sleep with one eye open anyway.'}}]};
+}
+function cityContract(){
+ if(!S.empire||S.pending.length)return null;
+ const cost=r100(Math.max(50000,(S.cash)*rnd(.25,.45)));if(S.cash<cost||cost<50000)return null;
+ const amt=r100(cost*rnd(1.25,1.45));
+ return {who:'City of Cape Town',col:'var(--c-emp)',sub:'Tender',text:`"Your companies qualify for a school-building materials tender. Put up ${R(cost)} for the stock now and the City pays ${R(amt)} in five days." All above board, for once.`,actions:[
+  {label:`Put up ${R(cost)}`,cls:'p',fn:()=>{S.cash-=cost;S.pending.push({day:S.day+5,amt,risk:0,txt:'The City paid for the school build'});log(`City tender: put up ${R(cost)}.`);return 'Signed, stamped and filed. Honest money takes paperwork.'}},
+  {label:'Pass'}]};
+}
+function loadShed(){
+ if(!S.empire||!empInc()||S.shed>=S.day)return null;
+ S.shed=S.day+3;
+ return ev('Cape Wire','Stage 6 load shedding for the next three days. Kilns, saws and tills go dark. Your businesses will make less until it lifts.',{col:'var(--c-news)',sub:'Load shedding'});
+}
+
 /* ================= encounters ================= */
 const ev=(who,text,o)=>Object.assign({who,text,actions:[{label:'OK',cls:'p'}]},o||{});
 function rollEncounter(){
  if(Math.random()>.58)return null;
  const table=[[11,roadblock],[6,breakdown],[7,theft],[6,oldFriend],[5,copper],[4,perlemoen],[6,fellOff],[3,tender],[4,washMoney],[5,protection],[6,sakkie],[7,deliveryJob],[4,trailer],[7,bulkBuyer],[3,found],[8,parole],[8,tipOff]];
+ if(S.empire)table.push([4,sarsAudit],[4,rival],[5,cityContract],[3,loadShed]);
  for(let tries=0;tries<4;tries++){
   const tot=table.reduce((t,x)=>t+x[0],0);let r=Math.random()*tot;
   for(const [w,fn] of table){if((r-=w)<0){const e=fn();if(e)return e;break}}
@@ -795,9 +876,10 @@ const IC={
  msg:'<svg viewBox="0 0 24 24" fill="none" stroke="#14121a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z"/></svg>',
  news:'<svg viewBox="0 0 24 24" fill="none" stroke="#14121a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h5"/></svg>',
  fb:'<svg viewBox="0 0 24 24" fill="none" stroke="#14121a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
+ emp:'<svg viewBox="0 0 24 24" fill="none" stroke="#14121a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>',
  set:'<svg viewBox="0 0 24 24" fill="none" stroke="#14121a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>'
 };
-const APPS={market:['Trade','var(--c-market)'],maps:['Maps','var(--c-maps)'],bank:['Bank','var(--c-bank)'],yard:['Yard','var(--c-yard)'],garage:['Garage','var(--c-garage)'],msg:['Messages','var(--c-msg)'],news:['Cape Wire','var(--c-news)'],fb:['Feedback','var(--warn)'],set:['Settings','var(--c-set)']};
+const APPS={market:['Trade','var(--c-market)'],maps:['Maps','var(--c-maps)'],bank:['Bank','var(--c-bank)'],yard:['Yard','var(--c-yard)'],garage:['Garage','var(--c-garage)'],msg:['Messages','var(--c-msg)'],news:['Cape Wire','var(--c-news)'],fb:['Feedback','var(--warn)'],set:['Settings','var(--c-set)'],emp:['Empire','var(--c-emp)']};
 function truckSvg(){return `<svg class="truck" viewBox="0 0 120 56" aria-hidden="true"><rect x="4" y="16" width="62" height="26" rx="3" fill="#d9a441"/><rect x="8" y="10" width="54" height="8" fill="#8b93a6"/><path d="M66 22h24l14 12v8H66z" fill="#f4efe7"/><path d="M72 26h15l8 8H72z" fill="#5aa9ff"/><rect x="0" y="40" width="112" height="5" rx="2" fill="#2a2634"/><circle cx="22" cy="46" r="8" fill="#14121a"/><circle cx="22" cy="46" r="3" fill="#8b93a6"/><circle cx="92" cy="46" r="8" fill="#14121a"/><circle cx="92" cy="46" r="3" fill="#8b93a6"/></svg>`}
 
 /* ================= status bar ================= */
@@ -805,7 +887,7 @@ function statusBar(){
  const sb=$('#sb');const inApp=!['lock','home'].includes(V.app);
  sb.className='sb'+(inApp?' solid':'');
  let left='06:00',bat=100,low=false,lab='';
- if(S&&V.app!=='lock'){left=`Day ${S.day}/${S.days}`;bat=Math.max(4,Math.round((S.days-S.day+1)/S.days*100));low=bat<=20;lab=`${S.days-S.day}d left`}
+ if(S&&V.app!=='lock'){left=dayTxt();if(S.empire){const m=nextMs(),pv=MS[MS.indexOf(m)-1];bat=m?Math.max(4,Math.min(100,Math.round(Math.max(0,worth().total)/m.v*100))):100;lab=m?`${m.v>=1e9?'R1B':m.v>=1e8?'R100M':m.v>=1e7?'R10M':'R1M'} goal`:'Mogul'}else{bat=Math.max(4,Math.round((S.days-S.day+1)/S.days*100));low=bat<=20;lab=`${S.days-S.day}d left`}}
  sb.innerHTML=`<span>${left}</span><span class="r"><button class="spk" id="spk" aria-label="${SND.on?'Mute sounds':'Turn sounds on'}">${SND.on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}</button><span class="sig" aria-hidden="true"><span style="height:4px"></span><span style="height:7px"></span><span style="height:10px"></span><span style="height:12px;opacity:${S&&S.heat>50?.3:1}"></span></span><span class="bat${low?' low':''}" title="${lab}">${lab?`<small style="font-size:.7rem">${lab}</small>`:''}<i><b style="width:${bat*0.2}px"></b></i></span></span>`;
  $('#spk').onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('capehw-sound',SND.on?'on':'off')}catch(e){}if(SND.on)play('ping');statusBar();if(V.app==='set')draw(true)};
 }
@@ -816,7 +898,7 @@ function refresh(){draw(true)}
 function draw(keep){
  statusBar();
  const sc=$('#screen');const top=sc.scrollTop;
- const fn={lock:vLock,home:vHome,market:vMarket,maps:vMaps,bank:vBank,yard:vYard,garage:vGarage,msg:vMsg,news:vNews,fb:vFeedback,set:vSet,end:vEnd}[V.app]||vHome;
+ const fn={lock:vLock,home:vHome,market:vMarket,maps:vMaps,bank:vBank,yard:vYard,garage:vGarage,msg:vMsg,news:vNews,fb:vFeedback,set:vSet,end:vEnd,emp:vEmp}[V.app]||vHome;
  fn();
  sc.scrollTop=keep?top:0;
 }
@@ -840,15 +922,17 @@ function vLock(){
   <div class="clock">06:00</div><p class="date">Release day · Pollsmoor</p>
   <div class="notifs">${N.map((n,i)=>`<div class="nt" style="animation-delay:${i*.12}s"><div class="av" style="background:${n[1]}">${n[0].charAt(0)}</div><div class="h">${n[0]}<small>${n[2]}</small></div><p>${n[3]}</p></div>`).join('')}</div>
   <div class="lockacts">
-   ${can?`<button class="big hot" id="cont"><span>Continue your hustle<small>Day ${sv.day} of ${sv.days} · ${R(sv.cash)} cash</small></span><span class="ar">›</span></button>`:''}
+   ${can?`<button class="big hot" id="cont"><span>Continue your hustle<small>${sv.empire?`Empire · day ${sv.day}`:`Day ${sv.day} of ${sv.days}`} · ${R(sv.cash)} cash</small></span><span class="ar">›</span></button>`:''}
    <button class="big ${can?'':'hot'}" id="s30"><span>30-day hustle<small>Pay Sakkie back and go legit, fast</small></span><span class="ar">›</span></button>
-   <button class="big" id="s60"><span>60-day empire${MON.full?'':'<span class="lk">Full version</span>'}<small>Time to build a yard, a crew and a fleet</small></span><span class="ar">${MON.full?'›':'🔒'}</span></button>
+   <button class="big" id="s60"><span>60-day hustle${MON.full?'':'<span class="lk">Full version</span>'}<small>Time to build a yard, a crew and a fleet</small></span><span class="ar">${MON.full?'›':'🔒'}</span></button>
+   <button class="big" id="semp"><span>Empire mode${MON.full?'':'<span class="lk">Full version</span>'}<small>No time limit. Buy businesses, chase R1 billion</small></span><span class="ar">${MON.full?'›':'🔒'}</span></button>
   </div>
   <div class="lockfoot"><button class="linkish" id="howl">How to play</button> <button class="linkish" id="hofl">Hall of fame</button> <button class="linkish" data-go="fb">Feedback</button>${MON.full?'':' <button class="linkish" id="upl">Remove ads</button>'}</div>
  </div>`;
  if(can)$('#cont').onclick=()=>{S=load();play('unlock');S.over?go('end'):go('home')};
  $('#s30').onclick=()=>{clearSave();newGame(30)};
  $('#s60').onclick=()=>{if(!MON.full){play('tap');unlockSheet();return}clearSave();newGame(60)};
+ $('#semp').onclick=()=>{if(!MON.full){play('tap');unlockSheet();return}clearSave();newGame('empire')};
  const ul=$('#upl');if(ul)ul.onclick=()=>unlockSheet();
  $('#howl').onclick=()=>{openSheet(`<h3>How to play</h3>${howTo()}<div class="acts"><button class="btn p" id="x">Got it</button></div>`);$('#x').onclick=closeSheet};
  $('#hofl').onclick=()=>{openSheet(`<h3>Hall of fame</h3>${hof()||'<p class="fine">No scores yet.</p>'}<div class="acts"><button class="btn p" id="x">Close</button></div>`);$('#x').onclick=closeSheet};
@@ -859,23 +943,25 @@ function howTo(){return `<div class="howto">
  <p><b>Every drive takes a day</b> and costs fuel. Oom Sakkie's debt grows 6% a day, so pay him off early in the Bank app.</p>
  <p><b>Grow:</b> trade up your vehicle in the Garage, buy a yard, hire a crew to sell to walk-ins and a driver to deliver and collect.</p>
  <p><b>Messages</b> bring work, tips and temptation. Dirty deals pay big but raise your parole heat. Let it get too hot and you go back inside.</p>
- <p><b>Score:</b> cash, bank, vehicle and yard at resale, leftover stock at half cost, minus your debt.</p></div>`}
+ <p><b>Score:</b> cash, bank, vehicle and yard at resale, leftover stock at half cost, minus your debt.</p>
+ <p><b>Empire mode</b> (full version): no time limit. Buy businesses in the Empire app that pay you every day, and race to R1 million, R10 million, R100 million and R1 billion in as few days as you can.</p></div>`}
 function vHome(){
  const pl=P(S.loc),heatTxt=S.heat<25?'Clean':S.heat<50?'Being watched':S.heat<75?'Hot':'Very hot';
  const newsN=S.newsRead>=S.day?0:S.log.filter(l=>l.d===S.day&&l.k==='news').length;
  const appBtn=(id,badge)=>`<button class="app" data-go="${id}"><span class="ic" style="--c:${APPS[id][1]}">${IC[id]}</span><span class="lbl">${APPS[id][0]}</span>${badge?`<b class="badge">${badge}</b>`:''}</button>`;
  const y=S.yard;
  $('#screen').innerHTML=`<div class="home">
-  <div class="hero"><div class="day">Day ${S.day}<small> / ${S.days}</small></div><div class="where">${esc(pl.name)}<small>${esc(pl.note)}</small></div></div>
+  <div class="hero"><div class="day">Day ${S.day}<small>${S.empire?' · Empire':' / '+S.days}</small></div><div class="where">${esc(pl.name)}<small>${esc(pl.note)}</small></div></div>
   <div class="widgets">
-   <div class="wg"><p class="l">Cash</p><p class="v">${R(S.cash)}</p><p class="s">Bank ${R(S.bank)}</p></div>
+   <div class="wg"><p class="l">Cash</p><p class="v">${S.cash>=1e7?RS(S.cash):R(S.cash)}</p><p class="s">Bank ${S.bank>=1e7?RS(S.bank):R(S.bank)}</p></div>
    <div class="wg"><p class="l">Oom Sakkie</p><p class="v ${S.debt?'neg':''}">${S.debt?R(S.debt):'Paid off'}</p><p class="s">${S.debt?'+6% every day':'You owe nobody'}</p></div>
    <div class="wg"><p class="l">${VEH[S.veh].short}</p><p class="v">${used()}/${capT()}</p><p class="s">space loaded</p></div>
    <div class="wg"><p class="l">Parole heat</p><p class="v" style="font-family:var(--f-body);font-weight:800">${heatTxt}</p><div class="heatbar"><b style="width:${Math.min(100,S.heat)}%"></b></div></div>
    ${y?`<div class="wg wide"><p class="l">Yard</p><p class="s" style="white-space:normal">${yardUsed()}/${yardCap()} space · ${y.crew} crew · ${y.driver?(y.run?`driver ${y.run.type==='collect'?'collecting in':'delivering to'} ${P(y.run.to).name}`:'driver waiting'):'no driver'}${S.extort>=S.day?' · gang threat':''}</p></div>`:''}
+   ${S.empire?(()=>{const m=nextMs(),w=worth().total;return `<div class="wg wide"><p class="l">Empire${m?' · next goal '+R(m.v):''}</p><p class="s" style="white-space:normal">Net worth ${R(w)} · businesses ${R(empInc())}/day</p>${m?`<div class="heatbar" style="--hb:var(--c-emp)"><b style="width:${Math.max(0,Math.min(100,w/m.v*100))}%;background:var(--c-emp)"></b></div>`:''}</div>`})():''}
    ${S.tip?`<div class="wg wide"><p class="l">Tip-off</p><p class="s" style="white-space:normal">${G(S.tip.good).name} wanted in ${P(S.tip.place).name} by day ${S.tip.until}</p></div>`:''}
   </div>
-  <div class="apps">${appBtn('yard')}${appBtn('garage')}${appBtn('news',newsN)}${appBtn('fb')}${appBtn('set')}</div>
+  <div class="apps">${S.empire?appBtn('emp'):''}${appBtn('yard')}${appBtn('garage')}${appBtn('news',newsN)}${appBtn('fb')}${appBtn('set')}</div>
   <div class="dock">${appBtn('market')}${appBtn('maps')}${appBtn('msg')}${appBtn('bank')}</div>
  </div>`;
 }
@@ -920,7 +1006,7 @@ function vMaps(){
   ${PLACES.map(p=>{const cur=p.id===S.loc,s=V.sel===p.id,tip=S.tip&&S.tip.place===p.id;const lx=p.id==='epp'?-8:p.x>230?-6:8,ly=p.id==='epp'?17:-8,anchor=(p.x>230||p.id==='epp')?'end':'start';
    return `<g class="town" data-t="${p.id}">${cur?`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="7" fill="#3fb37f"/>`:''}<circle cx="${p.x}" cy="${p.y}" r="${s?8:6}" fill="${cur?'#3fb37f':tip?'#ffc24b':'#f4efe7'}" stroke="${s?'#3fb37f':'#14121a'}" stroke-width="2.5"/><text x="${p.x+lx}" y="${p.y+ly}" text-anchor="${anchor}">${p.name}</text></g>`}).join('')}
  </svg>`;
- const last=S.day>=S.days;
+ const last=!S.empire&&S.day>=S.days;
  const detail=sel?`<div class="card"><h4>${sel.id===S.loc?'You are here':'Selected'}</h4><p style="font-weight:800;font-size:1.15rem">${esc(sel.name)}${S.tip&&S.tip.place===sel.id?`<span class="tipmk">Tip · ${G(S.tip.good).name}</span>`:''}</p><p class="fine" style="margin:2px 0 8px">${esc(sel.note)}</p>
   ${cheapAt(sel).length?`<p><b style="color:var(--good)">Cheap:</b> ${cheapAt(sel).join(', ')}</p>`:''}${dearAt(sel).length?`<p><b style="color:var(--accent)">Pays well:</b> ${dearAt(sel).join(', ')}</p>`:''}
   ${sel.id!==S.loc&&!last?`<div class="acts"><button class="btn p" id="drv">Drive here · 1 day · ${R(VEH[S.veh].fuel)}</button></div>`:''}</div>`:'';
@@ -938,12 +1024,12 @@ function vMaps(){
 }
 function vBank(msg){
  $('#screen').innerHTML=page('bank','<span class="chip">Banking app</span>',`
-  <div class="bal"><div><span>Cash</span><b>${R(S.cash)}</b></div><div><span>Bank</span><b>${R(S.bank)}</b></div><div><span>Sakkie</span><b style="color:${S.debt?'var(--bad)':'var(--good)'}">${R(S.debt)}</b></div></div>
+  <div class="bal"><div><span>Cash</span><b>${RS(S.cash)}</b></div><div><span>Bank</span><b>${RS(S.bank)}</b></div><div><span>Sakkie</span><b style="color:${S.debt?'var(--bad)':'var(--good)'}">${RS(S.debt)}</b></div></div>
   <div class="card"><label for="amt">Amount in rand · leave blank for the maximum</label>
   <input id="amt" type="number" inputmode="numeric" min="0" placeholder="Max">
   <div class="row2"><button class="btn" data-a="dep">Deposit</button><button class="btn" data-a="wd">Withdraw</button><button class="btn p" data-a="pay">Pay Sakkie</button><button class="btn" data-a="bor">Borrow</button></div>
   <p class="msg" style="margin-top:10px">${msg||''}</p></div>
-  <p class="fine">The bank pays 0.5% a day and nobody can steal from it. Wages come out of cash first, then the bank. Oom Sakkie charges 6% a day and lends up to ${R(DEBT_CAP)} in total. You can reach both by phone from any town.</p>`);
+  <p class="fine">The bank pays 0.5% a day${S.empire?` on the first ${R(EMP_BANK_CAP)} (Empire mode)`:''} and nobody can steal from it. Wages come out of cash first, then the bank. Oom Sakkie charges 6% a day and lends up to ${R(DEBT_CAP)} in total. You can reach both by phone from any town.</p>`);
  $('#screen').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
   const v=$('#amt').value.trim(),a=b.dataset.a;
   const lim={dep:S.cash,wd:S.bank,pay:Math.min(S.cash,S.debt),bor:Math.max(0,DEBT_CAP-S.debt)}[a];
@@ -1087,7 +1173,7 @@ const FB={type:'idea',stars:0,msg:'',name:''};
 function fbSent(){try{return JSON.parse(localStorage.getItem(FB_KEY)||'[]')}catch(e){return[]}}
 function fbContext(){
  const ver=MON.full?'Full':'Free';
- const run=S?`Day ${S.day}/${S.days}, ${here()}, ${R(S.cash)} cash, heat ${S.heat}`:'No run in progress';
+ const run=S?`${dayTxt()}${S.empire?' (Empire)':''}, ${here()}, ${R(S.cash)} cash, heat ${S.heat}`:'No run in progress';
  const ua=(navigator.userAgent.match(/Android [\d.]+|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)||['Unknown device'])[0];
  return `${ver} version · ${NATIVE()?'Android app':'Web'} · ${ua} · ${run}`;
 }
@@ -1150,7 +1236,7 @@ function vFeedback(msg){
 
 function vSet(){
  $('#screen').innerHTML=page('set','',`
-  <div class="card"><h4>Version</h4><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><span class="vtag ${MON.full?'full':''}">${MON.full?'Full version':'Free version'}</span><span class="fine" style="display:block;margin-top:6px">${MON.full?'60-day mode unlocked, no ads.':'30-day mode with a few ads.'}</span></span>${MON.full?'':'<button class="btn p" id="upg" style="--c:var(--good)">Get full version</button>'}</div>
+  <div class="card"><h4>Version</h4><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><span class="vtag ${MON.full?'full':''}">${MON.full?'Full version':'Free version'}</span><span class="fine" style="display:block;margin-top:6px">${MON.full?'60-day and Empire modes unlocked, no ads.':'30-day mode with a few ads.'}</span></span>${MON.full?'':'<button class="btn p" id="upg" style="--c:var(--good)">Get full version</button>'}</div>
    ${WEBONLY||(NATIVE()&&!(window.CHNative&&window.CHNative.debug))?'':`<button class="tgl" id="tst" style="border-top:1px solid var(--line);margin-top:12px"><span>Tester: pretend I bought it<small class="fine" style="display:block;font-weight:600">Switches between free and full to test both</small></span><span class="sw ${MON.full?'on':''}" aria-hidden="true"></span></button>`}</div>
   <div class="card"><button class="tgl" id="snd"><span>Sound effects</span><span class="sw ${SND.on?'on':''}" aria-hidden="true"></span></button></div>
   <div class="card"><h4>Feedback and ideas</h4><p class="fine" style="margin-bottom:10px">Found a bug, or got an idea for the game? Send it straight to the developer.</p><button class="btn p" data-go="fb" style="--c:var(--warn)">Send feedback</button>${NATIVE()?' <button class="btn" id="rate">Rate on Google Play</button>':''}</div>
@@ -1165,7 +1251,9 @@ function vSet(){
 }
 function hof(){
  const a=getScores();
- return a.length?`<table class="hof">${a.map((x,i)=>`<tr><td>${i+1}. ${esc(x.n)} <small>· ${esc(x.t)}</small></td><td>${R(x.s)}</td></tr>`).join('')}</table>`:'';
+ const e=getEmp(),er=MS.filter(m=>e[String(m.v)]);
+ const recs=er.length?`<p class="fine" style="margin:10px 0 4px">Empire records · fewest days</p><table class="hof">${er.map(m=>`<tr><td>${m.t} <small>· ${R(m.v)}</small></td><td>${e[String(m.v)]} days</td></tr>`).join('')}</table>`:'';
+ return (a.length?`<table class="hof">${a.map((x,i)=>`<tr><td>${i+1}. ${esc(x.n)} <small>· ${esc(x.t)}</small></td><td>${R(x.s)}</td></tr>`).join('')}</table>`:'')+recs;
 }
 function worth(){
  const veh=Math.round(VEH[S.veh].price*.6)+(S.veh===0&&S.trailer?3000:0);
@@ -1173,7 +1261,8 @@ function worth(){
  let stock=0;for(const v of Object.values(S.inv))stock+=v.q*v.cost*.5;
  if(S.yard){for(const v of Object.values(S.yard.inv))stock+=v.q*v.cost*.5;if(S.yard.run)stock+=S.yard.run.q*S.yard.run.cost*.5}
  stock=Math.round(stock);
- return {veh,yard,stock,total:S.cash+S.bank-S.debt+veh+yard+stock};
+ let biz=0;for(const v of Object.values(S.assets||{}))biz+=v.paid*EMP_RESALE;biz=Math.round(biz);
+ return {veh,yard,stock,biz,total:S.cash+S.bank-S.debt+veh+yard+stock+biz};
 }
 function rank(s){
  if(s<0)return['Back on the corner','Ex-kingpin owes more than he owns. Loan shark "not a patient man", say sources.'];
@@ -1185,11 +1274,12 @@ function rank(s){
 }
 function vEnd(){
  const w=worth(),bust=S.end&&S.end.reason==='bust';
- const [t,line]=bust?['Back inside',S.end.text]:rank(w.total);
- const head=bust?'Former drug lord back in Pollsmoor':`Ex-kingpin's verdict: ${t}`;
- $('#screen').innerHTML=page('news','',`<div class="paper"><div class="mast"><span>Cape Wire</span><span>Day ${S.day} of ${S.days}</span></div>
-  <h1>${esc(head)}</h1><p>${bust?esc(S.end.text)+' Back to Pollsmoor.':esc(line)}</p>
-  <dl><dt>Cash</dt><dd>${R(S.cash)}</dd><dt>Bank</dt><dd>${R(S.bank)}</dd><dt>${VEH[S.veh].short} resale</dt><dd>${R(w.veh)}</dd>${S.yard?`<dt>Yard resale</dt><dd>${R(w.yard)}</dd>`:''}${w.stock?`<dt>Leftover stock</dt><dd>${R(w.stock)}</dd>`:''}<dt>Owed to Sakkie</dt><dd>−${R(S.debt)}</dd></dl>
+ const top=S.empire?MS.filter(m=>S.ms[m.v]).pop():null;
+ const [t,line]=bust?['Back inside',S.end.text]:S.empire?(top?[top.t,top.line]:rank(w.total)):rank(w.total);
+ const head=bust?'Former drug lord back in Pollsmoor':S.end.reason==='mogul'?`Cape mogul in ${S.day} days`:`Ex-kingpin's verdict: ${t}`;
+ $('#screen').innerHTML=page('news','',`<div class="paper"><div class="mast"><span>Cape Wire</span><span>${S.empire?`Empire · day ${S.day}`:`Day ${S.day} of ${S.days}`}</span></div>
+  <h1>${esc(head)}</h1><p>${bust?esc(S.end.text)+' Back to Pollsmoor.':esc(line)}</p>${S.empire&&MS.some(m=>S.ms[m.v])?`<p class="fine" style="color:#5c544b">${MS.filter(m=>S.ms[m.v]).map(m=>`${m.t}: day ${S.ms[m.v]}`).join(' · ')}</p>`:''}
+  <dl><dt>Cash</dt><dd>${R(S.cash)}</dd><dt>Bank</dt><dd>${R(S.bank)}</dd><dt>${VEH[S.veh].short} resale</dt><dd>${R(w.veh)}</dd>${S.yard?`<dt>Yard resale</dt><dd>${R(w.yard)}</dd>`:''}${w.stock?`<dt>Leftover stock</dt><dd>${R(w.stock)}</dd>`:''}${w.biz?`<dt>Businesses</dt><dd>${R(w.biz)}</dd>`:''}<dt>Owed to Sakkie</dt><dd>−${R(S.debt)}</dd></dl>
   <p class="fine" style="color:#5c544b;margin-top:12px">${bust?'Score':'Net worth'}</p><div class="score">${bust?'R 0':R(w.total)}</div></div>
   ${S.end.saved?'':`<div class="card"><label for="nm">Your name for the hall of fame</label><input id="nm" type="text" maxlength="18" placeholder="Name"><button class="btn p" id="sv">Save score</button></div>`}
   <div class="card"><h4>Hall of fame</h4>${hof()||'<p class="fine">No scores yet.</p>'}</div>
@@ -1198,11 +1288,29 @@ function vEnd(){
   <button class="btn p" id="again" style="padding:14px">Start over</button>`,'lock');
  const sv=$('#sv');if(sv)sv.onclick=()=>{
   const nm=($('#nm').value.trim()||'Anonymous').slice(0,18);
-  const a=getScores();a.push({n:nm,s:bust?0:w.total,t:(bust?'Back inside':t)+` · ${S.days}d`});a.sort((x,y)=>y.s-x.s);putScores(a.slice(0,10));
+  const a=getScores();a.push({n:nm,s:bust?0:w.total,t:(bust?'Back inside':t)+(S.empire?` · Empire day ${S.day}`:` · ${S.days}d`)});a.sort((x,y)=>y.s-x.s);putScores(a.slice(0,10));
   S.end.saved=true;save();play('cash');vEnd();bindGo();
  };
  const ue=$('#upe');if(ue)ue.onclick=()=>unlockSheet();
  $('#again').onclick=()=>{clearSave();S=null;go('lock')};
+}
+
+function vEmp(msg){
+ const w=worth(),m=nextMs(),inc=empInc();
+ $('#screen').innerHTML=page('emp',`<span class="chip">${m?'Goal '+R(m.v):'Mogul'}</span>`,`
+  <div class="bal"><div><span>Net worth</span><b>${RS(w.total)}</b></div><div><span>Per day</span><b>${RS(inc)}</b></div><div><span>Cash</span><b>${RS(S.cash)}</b></div></div>
+  ${msg?`<p class="msg">${msg}</p>`:''}
+  <div class="card"><h4>Milestones</h4>${MS.map(x=>`<div class="sr"><div><b>${x.t}</b><small>${R(x.v)}</small></div><span class="fine">${S.ms[x.v]?'Day '+S.ms[x.v]:'—'}</span></div>`).join('')}</div>
+  <p class="fine">Businesses pay out every day you drive, straight into your cash. You can own up to ${EMP_MAX} of each. They count at ${Math.round(EMP_RESALE*100)}% of what you paid in your net worth.</p>
+  <div class="stack">${EMP.map(e=>{const pr=aPrice(e.id),n=aN(e.id),full=n>=EMP_MAX,ok=!full&&S.cash>=pr;
+   return `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>${e.name}</b>${n?` <span class="chip">× ${n}</span>`:''}<p class="fine" style="margin-top:2px">${e.note}</p><p style="margin-top:6px">About <b>${R(e.inc)}</b> a day</p></div></div>
+    <div class="acts"><button class="btn p" data-emp="${e.id}" ${ok?'':'disabled'} style="--c:var(--c-emp)">${full?`You own the maximum ${EMP_MAX}`:`${n?'Buy another':'Buy'} · ${R(pr)}`}</button></div>${ok||full?'':`<p class="fine" style="margin-top:6px">You need ${R(pr)} in cash.</p>`}</div>`}).join('')}</div>`);
+ $('#screen').querySelectorAll('[data-emp]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.emp,e=E(id),pr=aPrice(id);if(S.cash<pr||aN(id)>=EMP_MAX)return;
+  S.cash-=pr;const a=S.assets[id]||(S.assets[id]={n:0,paid:0});a.n++;a.paid+=pr;
+  log(`Bought: ${e.name} for ${R(pr)}.`);play('upgrade');save();statusBar();
+  vEmp(`${e.name} is yours. It pays from tomorrow.`);
+ });
 }
 
 /* Android back button (used by the app version) */
